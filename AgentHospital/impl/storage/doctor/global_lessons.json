@@ -1,9 +1,16 @@
 [
   {
-    "id": "lesson_885edf9a",
-    "rule": "左胸に帯状の水ぶくれと痛み のパターンでは 帯状疱疹 を疑う",
-    "source_patient": "patient_001",
+    "id": "lesson_8eeaa8e3",
+    "rule": "胸やけと夜間の咳 のパターンでは 胃食道逆流症 を疑う",
+    "source_patient": "patient_005",
     "is_active": true,
-    "created_at": "2026-07-02T15:17:34.928456+00:00"
+    "created_at": "2026-07-03T10:32:01.101712+00:00"
+  },
+  {
+    "id": "lesson_fa8065dc",
+    "rule": "突然の左胸痛と息苦しさ のパターンでは 自然気胸 を疑う",
+    "source_patient": "patient_007",
+    "is_active": true,
+    "created_at": "2026-07-03T10:32:44.804281+00:00"
   }
 ]
