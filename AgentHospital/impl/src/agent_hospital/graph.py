@@ -92,8 +92,12 @@ def ready_for_reflection(
     return _update_diagnosis_state(state, invocation_state)
 
 
-def build_graph():
+def build_graph(use_lessons: bool = True):
     """診察ワークフローの Strands グラフを構築する。
+
+    Args:
+        use_lessons: False の場合、Interview は global-lessons Skill を使わない
+            （教訓あり/なしモードの比較検証用）。
 
     Returns:
         実行可能な Graph インスタンス。エントリポイントは pre_consult。
@@ -104,7 +108,7 @@ def build_graph():
     builder.add_node(PatientEnvNode(), "patient_env")
     builder.add_node(FunctionNode(run_reflection, name="reflection"), "reflection")
 
-    builder.add_node(InterviewNode(), "interview")
+    builder.add_node(InterviewNode(use_lessons=use_lessons), "interview")
 
     builder.add_edge("pre_consult", "interview")
 

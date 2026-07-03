@@ -40,5 +40,12 @@
     "source_patient": "patient_014",
     "is_active": true,
     "created_at": "2026-07-03T10:35:09.576815+00:00"
+  },
+  {
+    "id": "lesson_0bd4206f",
+    "rule": "突然の左胸痛と息苦しさ のパターンでは 自然気胸 を疑う",
+    "source_patient": "patient_007",
+    "is_active": true,
+    "created_at": "2026-07-03T11:07:50.982404+00:00"
   }
 ]

@@ -17,22 +17,33 @@ from agent_hospital.nodes.text_utils import agent_result_text, extract_tool_call
 from agent_hospital.state import InvocationState
 
 
-def create_interview_agent() -> Agent:
+def create_interview_agent(use_lessons: bool = True) -> Agent:
     """問診用 Strands Agent を生成する。
+
+    Args:
+        use_lessons: False の場合、global-lessons Skill 自体をロードしない。
+            教訓ありモードと教訓なしモードの比較検証のためのフラグ。
 
     Returns:
         AgentSkills プラグインと file_read/shell ツールを持つ医師 Agent。
         診断確定時は応答末尾に [DIAGNOSIS: 病名] を付けるよう system_prompt で指示。
     """
-    skills_plugin = AgentSkills(skills=str(SKILLS_ROOT))
+    skill_dirs = [str(SKILLS_ROOT / "patient-record")]
+    lesson_instruction = ""
+    if use_lessons:
+        skill_dirs.insert(0, str(SKILLS_ROOT / "global-lessons"))
+        lesson_instruction = (
+            "診断を確定する（[DIAGNOSIS: 病名] を書く）前に、必ず global-lessons の Skill を"
+            "有効化し、過去の誤診から得た教訓を確認してから最終判断してください。"
+        )
+    skills_plugin = AgentSkills(skills=skill_dirs)
     return Agent(
         name="interview",
         model=create_llm_model(),
         system_prompt=(
             "あなたは医師エージェントです。患者への問診を行い、最終的に診断を下してください。"
             "患者の返答は入力メッセージに含まれます。これまでの会話履歴も参照してください。"
-            "診断を確定する（[DIAGNOSIS: 病名] を書く）前に、必ず global-lessons の Skill を"
-            "有効化し、過去の誤診から得た教訓を確認してから最終判断してください。"
+            f"{lesson_instruction}"
             "必要なら patient-record の Skill も有効化してカルテを参照してください。"
             "同じ内容の質問を繰り返さないでください。"
             "3〜5往復で十分な情報が得られたら、追加質問を控えて診断を確定し、"
@@ -51,8 +62,8 @@ class InterviewNode(MultiAgentBase):
 
     name = "interview"
 
-    def __init__(self) -> None:
-        self._agent = create_interview_agent()
+    def __init__(self, use_lessons: bool = True) -> None:
+        self._agent = create_interview_agent(use_lessons=use_lessons)
 
     async def invoke_async(
         self,

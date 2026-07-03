@@ -1,7 +1,8 @@
 """Reflection（反省）ノード。
 
 Interview で確定した診断と症例の正解（ground_truth）を比較し、
-結果をセッション JSON に記録する。誤診時は global_lessons に教訓を追記する。
+結果をセッション JSON に記録する。誤診時は global_lessons に教訓を追記するが、
+これは train 症例のみ（test 症例は教訓を追記しない。ホールドアウトの汚染防止）。
 """
 
 from typing import Any
@@ -50,6 +51,9 @@ def run_reflection(task: Any, invocation_state: InvocationState) -> str:
 
     if correct:
         return f"[Reflection] 正解 ({ground_truth})"
+
+    if patient.get("split") != "train":
+        return f"[Reflection] 誤診 ({diagnosis} != {ground_truth})。test 症例のため教訓は追加しない"
 
     rule = invocation_state.get(
         "reflection_rule",

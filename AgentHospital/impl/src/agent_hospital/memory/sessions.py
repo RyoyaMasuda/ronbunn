@@ -16,12 +16,13 @@ def _session_path(patient_id: str, session_id: str) -> Path:
     return SESSIONS_DIR / patient_id / f"{session_id}.json"
 
 
-def start_session(patient_id: str, *, doctor_id: str = "doctor_001") -> str:
+def start_session(patient_id: str, *, doctor_id: str = "doctor_001", use_lessons: bool = True) -> str:
     """新しい診察セッションファイルを作成する。
 
     Args:
         patient_id: 症例 ID。
         doctor_id: 医師 ID。
+        use_lessons: この実行で global-lessons Skill を使ったか（記録用）。
 
     Returns:
         生成した session_id（タイムスタンプ + 短い UUID）。
@@ -35,6 +36,7 @@ def start_session(patient_id: str, *, doctor_id: str = "doctor_001") -> str:
         "patient_id": patient_id,
         "doctor_id": doctor_id,
         "started_at": now.isoformat(),
+        "use_lessons": use_lessons,
         "dialogue": [],
     }
     with path.open("w", encoding="utf-8") as f:
