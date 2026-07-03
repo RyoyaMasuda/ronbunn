@@ -7,16 +7,15 @@ Interview 出力の [DIAGNOSIS: 病名] で Patient/Env と Reflection の分岐
 import re
 from typing import Any
 
-from strands import Agent
 from strands.multiagent import GraphBuilder
 from strands.multiagent.graph import GraphState
 
 from agent_hospital.nodes.function_node import FunctionNode
-from agent_hospital.nodes.interview import create_interview_agent
+from agent_hospital.nodes.interview import InterviewNode
 from agent_hospital.nodes.patient_env import PatientEnvNode
 from agent_hospital.nodes.pre_consult import run_pre_consult
 from agent_hospital.nodes.reflection import run_reflection
-from agent_hospital.nodes.text_utils import agent_result_text
+from agent_hospital.nodes.text_utils import agent_result_text, normalize_diagnosis
 from agent_hospital.state import InvocationState
 
 
@@ -60,7 +59,7 @@ def _update_diagnosis_state(state: GraphState, invocation_state: InvocationState
     """
     diagnosis = _extract_diagnosis(_interview_text(state))
     if diagnosis:
-        invocation_state["diagnosis"] = diagnosis
+        invocation_state["diagnosis"] = normalize_diagnosis(diagnosis)
         invocation_state["diagnosis_finalized"] = True
         return True
     invocation_state["diagnosis_finalized"] = False
@@ -105,8 +104,7 @@ def build_graph():
     builder.add_node(PatientEnvNode(), "patient_env")
     builder.add_node(FunctionNode(run_reflection, name="reflection"), "reflection")
 
-    interview: Agent = create_interview_agent()
-    builder.add_node(interview, "interview")
+    builder.add_node(InterviewNode(), "interview")
 
     builder.add_edge("pre_consult", "interview")
 
@@ -123,6 +121,6 @@ def build_graph():
     builder.add_edge("patient_env", "interview")
 
     builder.set_entry_point("pre_consult")
-    builder.set_max_node_executions(20)
+    builder.set_max_node_executions(40)
     builder.reset_on_revisit(True)
     return builder.build()

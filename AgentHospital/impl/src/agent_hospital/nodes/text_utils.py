@@ -1,6 +1,26 @@
 """AgentResult / Message からテキストを取り出すユーティリティ。"""
 
+import re
 from typing import Any
+
+
+def normalize_diagnosis(text: str) -> str:
+    """診断名を正規化する（括弧内の別名などを除去）。
+
+    Args:
+        text: 抽出した診断名。
+
+    Returns:
+        比較用に正規化した病名。
+    """
+    normalized = text.strip()
+    normalized = re.sub(r"[（(].*?[）)]", "", normalized).strip()
+    return normalized
+
+
+def diagnoses_match(diagnosis: str, ground_truth: str) -> bool:
+    """正規化後の診断名が正解と一致するか判定する。"""
+    return normalize_diagnosis(diagnosis) == normalize_diagnosis(ground_truth)
 
 
 def agent_result_text(result: Any) -> str:

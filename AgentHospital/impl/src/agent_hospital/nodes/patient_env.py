@@ -79,7 +79,7 @@ class PatientEnvNode(MultiAgentBase):
             model=create_llm_model(),
             system_prompt=build_patient_system_prompt(patient),
         )
-        agent_result = await agent.invoke_async(task, invocation_state)
+        agent_result = await agent.invoke_async(task, invocation_state=invocation_state)
         reply = agent_result_text(agent_result)
 
         append_session_log(

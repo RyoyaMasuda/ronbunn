@@ -9,6 +9,7 @@ from typing import Any
 from agent_hospital.memory.lessons import append_lesson
 from agent_hospital.memory.patients import load_patient
 from agent_hospital.memory.sessions import append_session_log, finalize_session
+from agent_hospital.nodes.text_utils import diagnoses_match, normalize_diagnosis
 from agent_hospital.state import InvocationState
 
 
@@ -26,8 +27,8 @@ def run_reflection(task: Any, invocation_state: InvocationState) -> str:
     session_id = invocation_state["session_id"]
     patient = load_patient(patient_id)
     ground_truth = patient["ground_truth"]
-    diagnosis = invocation_state.get("diagnosis", "未診断")
-    correct = diagnosis.strip() == ground_truth.strip()
+    diagnosis = normalize_diagnosis(invocation_state.get("diagnosis", "未診断"))
+    correct = diagnoses_match(diagnosis, ground_truth)
 
     append_session_log(
         patient_id,
