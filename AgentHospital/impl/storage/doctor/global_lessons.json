@@ -12,5 +12,33 @@
     "source_patient": "patient_007",
     "is_active": true,
     "created_at": "2026-07-03T10:32:44.804281+00:00"
+  },
+  {
+    "id": "lesson_16d38efe",
+    "rule": "喉の渇きと体重減少 のパターンでは 2型糖尿病 を疑う",
+    "source_patient": "patient_008",
+    "is_active": true,
+    "created_at": "2026-07-03T10:33:07.774306+00:00"
+  },
+  {
+    "id": "lesson_9ab44a71",
+    "rule": "突然の胸骨後部痛 のパターンでは 急性心筋梗塞 を疑う",
+    "source_patient": "patient_010",
+    "is_active": true,
+    "created_at": "2026-07-03T10:33:49.498044+00:00"
+  },
+  {
+    "id": "lesson_9d63eeae",
+    "rule": "上腹部痛と吐き気 のパターンでは 急性胃炎 を疑う",
+    "source_patient": "patient_012",
+    "is_active": true,
+    "created_at": "2026-07-03T10:34:37.018292+00:00"
+  },
+  {
+    "id": "lesson_3ee4515a",
+    "rule": "右腰背部の激痛 のパターンでは 尿管結石 を疑う",
+    "source_patient": "patient_014",
+    "is_active": true,
+    "created_at": "2026-07-03T10:35:09.576815+00:00"
   }
 ]

@@ -13,7 +13,7 @@ from strands_tools import file_read, shell
 from agent_hospital.config import SKILLS_ROOT
 from agent_hospital.llm import create_llm_model
 from agent_hospital.memory.sessions import append_session_log
-from agent_hospital.nodes.text_utils import agent_result_text
+from agent_hospital.nodes.text_utils import agent_result_text, extract_tool_calls
 from agent_hospital.state import InvocationState
 
 
@@ -71,14 +71,16 @@ class InterviewNode(MultiAgentBase):
         state: InvocationState = cast(InvocationState, invocation_state or {})
         turn = state.get("doctor_turn", 0)
 
+        messages_before = len(self._agent.messages)
         agent_result = await self._agent.invoke_async(task, invocation_state=invocation_state)
         reply = agent_result_text(agent_result)
+        tool_calls = extract_tool_calls(self._agent.messages[messages_before:])
 
         if state.get("session_id"):
             append_session_log(
                 state["patient_id"],
                 state["session_id"],
-                {"role": "doctor", "turn": turn, "text": reply},
+                {"role": "doctor", "turn": turn, "text": reply, "tool_calls": tool_calls},
             )
         state["doctor_turn"] = turn + 1
 
