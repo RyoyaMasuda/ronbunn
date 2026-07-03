@@ -101,12 +101,21 @@
 
 <h3>8-2. スコープとワークフロー</h3>
 
-<p>1 回の診察が完結するフローに絞ります。実装では次の <strong>4 ノード</strong>（処理の塊）に分けます。英語名はコード上の識別子です。</p>
+<table>
+  <thead><tr><th>項目</th><th>値</th></tr></thead>
+  <tbody>
+    <tr><td>疾患</td><td>20 症例で多様な疾患をカバー（帯状疱疹・自然気胸・急性心筋梗塞など）</td></tr>
+    <tr><td>症例数</td><td>20 件（訓練 15 / テスト 5）</td></tr>
+    <tr><td>LLM</td><td>Azure OpenAI（AOAI）</td></tr>
+  </tbody>
+</table>
+
+<p>1 回の診察が完結するフローに絞ります。実装では次の <strong>4 ノード</strong>(処理の塊)に分けます。英語名はコード上の識別子です。</p>
 
 <table>
   <thead><tr><th>ノード名</th><th>意味</th><th>種類</th></tr></thead>
   <tbody>
-    <tr><td><strong>Pre-Consult</strong></td><td><strong>診察前準備</strong> — 過去の教訓を読み込む</td><td>Python</td></tr>
+    <tr><td><strong>Pre-Consult</strong></td><td><strong>診察前準備</strong> — 診察開始を通知する</td><td>Python</td></tr>
     <tr><td><strong>Interview</strong></td><td><strong>問診・診断</strong></td><td>LLM</td></tr>
     <tr><td><strong>Patient/Env</strong></td><td><strong>患者・環境</strong> — 症状・検査結果を返す</td><td>Python or LLM</td></tr>
     <tr><td><strong>Reflection</strong></td><td><strong>反省</strong> — 正解比較・教訓追記</td><td>Python + LLM</td></tr>
@@ -131,10 +140,10 @@
 <h3>9-1. 各ノードの処理</h3>
 
 <ol>
-  <li><strong>Pre-Consult</strong> — <code>global-lessons</code> Skill で教訓読み込み</li>
-  <li><strong>Interview</strong> — 問診・診断。<code>patient-record</code> Skill でカルテ追記</li>
-  <li><strong>Patient/Env</strong> — 症例 JSON から応答</li>
-  <li><strong>Reflection</strong> — <code>global-lessons</code> Skill で教訓追記</li>
+  <li><strong>Pre-Consult</strong> — 患者 ID を通知するだけの薄いノード。教訓の読み込みはここでは行わない</li>
+  <li><strong>Interview</strong> — 医師 LLM エージェントが問診し、診断を確定する前に <code>global-lessons</code> Skill を自ら有効化して過去の教訓を確認する。Agent が必要と判断したときだけ能動的に取得する</li>
+  <li><strong>Patient/Env</strong> — 症例 JSON の症状・検査結果をもとに、LLM エージェントが患者としてロールプレイし返答する</li>
+  <li><strong>Reflection</strong> — 診断と正解を比較し、誤診なら教訓を追記する。教訓文はテンプレートによる自動生成。教訓の追記は<strong>訓練症例のみ</strong>(テスト症例の誤診は追記しない)</li>
 </ol>
 
 <h3>9-2. 記憶を Skills 形式で置く</h3>
@@ -152,22 +161,44 @@ storage/
 <table>
   <thead><tr><th>Skill</th><th>いつ</th><th>触るファイル</th></tr></thead>
   <tbody>
-    <tr><td>global-lessons</td><td>Pre-Consult / Reflection</td><td>global_lessons.json</td></tr>
-    <tr><td>patient-record</td><td>Interview</td><td>patient_xxx.json</td></tr>
+    <tr><td>global-lessons</td><td>Interview が診断確定前に必要と判断したとき</td><td>global_lessons.json</td></tr>
+    <tr><td>patient-record</td><td>Interview 中/後、必要なとき</td><td>patient_xxx.json</td></tr>
   </tbody>
 </table>
 
-<h3>9-3. つまずきそうな点</h3>
-
-<ul>
-  <li>ループ終了の判定（構造化出力が必要）</li>
-  <li>教訓の肥大化（論理削除）</li>
-  <li>API コスト</li>
-</ul>
-
 <h2>10. 動かしてみた結果</h2>
 
-<blockquote><p>追記予定。指標：正答率・教訓数・ターン数。具体例と論文差分は Part 3 へ接続。</p></blockquote>
+<p><strong>見る指標</strong>：診断正答率、<code>global_lessons</code> の件数、<code>global-lessons</code> Skill の呼び出し有無。</p>
+
+<h3>10-1. 訓練症例（15件）を実行</h3>
+
+<p>正解 9 / 15（60%）。誤診6件のうち半数は「逆流性食道炎」対「胃食道逆流症」のような同義語・表記ゆれが原因で、臨床的にはほぼ正解でした。誤診のたびに <code>global_lessons.json</code> へ教訓が1件ずつ追記され、実行後は6件蓄積されていました。</p>
+
+<h3>10-2. 教訓あり/なしを切り替えて比較する</h3>
+
+<p>教訓が実際に診断へ効いているかを確かめるため、CLI に <code>--lessons on|off</code> を用意し、医師 Agent が <code>global-lessons</code> Skill を使えるかどうかを切り替えて同じ症例を実行しました。</p>
+
+<p><strong>訓練症例で再実行した例（患者は同一・症状も同一）</strong></p>
+
+<table>
+  <thead><tr><th>モード</th><th>診断</th><th>正誤</th></tr></thead>
+  <tbody>
+    <tr><td>教訓あり</td><td>自然気胸</td><td>○</td></tr>
+    <tr><td>教訓なし</td><td>胸膜炎</td><td>✗</td></tr>
+  </tbody>
+</table>
+
+<p><strong>未見のテスト症例（教訓のもとになった症例と同じ疾患だが、症状の書き方は変えたもの）</strong></p>
+
+<table>
+  <thead><tr><th>患者</th><th>正解</th><th>教訓あり</th><th>教訓なし</th></tr></thead>
+  <tbody>
+    <tr><td>テスト症例A</td><td>急性心筋梗塞</td><td>○ 急性心筋梗塞</td><td>✗ 急性冠症候群</td></tr>
+    <tr><td>テスト症例B</td><td>尿管結石</td><td>○ 尿管結石</td><td>✗ 尿路結石</td></tr>
+  </tbody>
+</table>
+
+<p>教訓ありのときは正しい診断名にたどり着き、教訓なしでは臨床的には近いが異なる診断に落ち着く、という差がはっきり出ました。同じ疾患の初見の症例に対しても教訓が汎化して効き、診断精度を改善できることを確認できたのが今回の一番の収穫です。</p>
 
 <div class="next">
   <h2>次へ</h2>
