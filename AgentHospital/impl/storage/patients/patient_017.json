@@ -1,11 +1,11 @@
 {
   "patient_id": "patient_017",
   "split": "test",
-  "chief_complaint": "右肘外側の痛み",
-  "history": "2週間前からテニス再開。肘外側が握力で痛む。しびれなし。",
+  "chief_complaint": "右胸の突き刺すような痛みと呼吸のしづらさ",
+  "history": "喫煙歴のある20代男性。数時間前、安静にしていたときに突然発症。外傷や運動歴はない。",
   "exam_results": {
-    "elbow": "橈骨外側上顆圧痛",
-    "neuro": "橈骨神経領域異常なし"
+    "respiratory": "右肺の呼吸音減弱",
+    "vitals": "SpO2 94%、軽度頻呼吸"
   },
-  "ground_truth": "外側上顆炎"
+  "ground_truth": "自然気胸"
 }

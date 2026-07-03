@@ -86,12 +86,12 @@
     {
       "patient_id": "patient_017",
       "split": "test",
-      "ground_truth": "外側上顆炎"
+      "ground_truth": "自然気胸"
     },
     {
       "patient_id": "patient_018",
       "split": "test",
-      "ground_truth": "心不全"
+      "ground_truth": "急性心筋梗塞"
     },
     {
       "patient_id": "patient_019",
@@ -101,7 +101,7 @@
     {
       "patient_id": "patient_020",
       "split": "test",
-      "ground_truth": "肺塞栓症"
+      "ground_truth": "尿管結石"
     }
   ]
 }

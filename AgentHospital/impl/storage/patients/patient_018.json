@@ -1,12 +1,11 @@
 {
   "patient_id": "patient_018",
   "split": "test",
-  "chief_complaint": "息切れと足のむくみ",
-  "history": "2週間前から平地歩行で息切れ。夜間起座呼吸。高血圧治療中。",
+  "chief_complaint": "安静時に突然生じた胸の締め付けられるような痛み",
+  "history": "60代男性。高血圧・喫煙歴あり。痛みは左肩に放散し、冷汗を伴う。20分以上持続している。",
   "exam_results": {
-    "lung": "両肺底ラ音",
-    "leg": "両下腿浮腫",
-    "vitals": "BP 150/92"
+    "vitals": "血圧上昇、頻脈",
+    "other": "顔面蒼白、冷汗"
   },
-  "ground_truth": "心不全"
+  "ground_truth": "急性心筋梗塞"
 }

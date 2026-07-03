@@ -1,12 +1,11 @@
 {
   "patient_id": "patient_020",
   "split": "test",
-  "chief_complaint": "突然の呼吸困難と胸痛",
-  "history": "長時間のデスクワーク。1週間前から左下腿腫脹。本日突然の胸痛。",
+  "chief_complaint": "左脇腹から鼠径部にかけての疝痛発作",
+  "history": "痛みが波のように強弱を繰り返す。血尿があり、嘔気を伴う。じっとしていられず、のたうち回るほどの痛み。",
   "exam_results": {
-    "vitals": "SpO2 91%",
-    "leg": "左下腿腫脹・圧痛",
-    "d_dimer": "上昇"
+    "urinalysis": "潜血陽性",
+    "imaging": "左尿管に結石陰影の疑い"
   },
-  "ground_truth": "肺塞栓症"
+  "ground_truth": "尿管結石"
 }

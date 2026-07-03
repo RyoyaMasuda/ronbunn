@@ -6,13 +6,13 @@
 
 ```
 impl/
-├── docs/                 # 設計ドキュメント（data-design.md など）
+├── docs/                 # 設計ドキュメント（データ設計.md など）
 ├── src/agent_hospital/   # Python（グラフ・ノード・記憶ロジック）
 ├── skills/               # Agent Skills（SKILL.md + scripts/）
 └── storage/              # 実行時データ（教訓・症例 JSON）
 ```
 
-設計のたたき台: [docs/data-design.md](docs/data-design.md)
+設計のたたき台: [docs/データ設計.md](docs/データ設計.md)
 
 ## セットアップ（初回だけ）
 
@@ -47,7 +47,7 @@ agent-hospital --all --split test  # テスト5件のみ
 
 `pip install -e .` 済みなら CWD 不問。`.env` は `impl/.env` を自動読込。
 
-症例データ: `storage/patients/`（20件: train 15 + test 5）。詳細は [docs/data-design.md](docs/data-design.md)。
+症例データ: `storage/patients/`（20件: train 15 + test 5）。詳細は [docs/データ設計.md](docs/データ設計.md)。
 
 ## ワークフロー
 
